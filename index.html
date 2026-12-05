@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1456c0">
+<title>Account Safety Manager</title>
+<style>
+:root{--navy:#10264a;--blue:#2563eb;--sky:#eaf1ff;--ink:#18243b;--muted:#66738a;--line:#e4eaf3;--bg:#f4f7fc;--white:#fff;--green:#16845b;--amber:#a96808;--red:#bd3545;--shadow:0 14px 40px rgba(22,45,82,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#10264a,#1859c9);color:white;padding:28px max(20px,calc((100% - 1120px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:#ffffff20;display:grid;place-items:center;font-size:23px}.brand h1{font-size:21px;margin:0}.brand p{margin:2px 0 0;color:#d7e5ff;font-size:13px}
+main{max-width:1120px;margin:26px auto;padding:0 20px 50px}.notice{background:#fff8e8;border:1px solid #f1d9a6;color:#72500c;padding:13px 16px;border-radius:13px;margin-bottom:20px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.stat{padding:17px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;margin-top:5px;color:var(--navy)}
+.layout{display:grid;grid-template-columns: minmax(280px,.85fr) minmax(0,1.5fr);gap:18px;align-items:start}.panel{padding:20px}.panel h2{font-size:17px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 17px}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}input,select,textarea{width:100%;border:1px solid #d8e0ec;border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb18}textarea{resize:vertical;min-height:82px}
+button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:var(--sky);color:#1748a0}.ghost{background:#f1f4f9;color:#39465c}.danger{background:#fff0f1;color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.full{width:100%;margin-top:15px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0 15px}.toolbar input{flex:1;min-width:170px}.toolbar select{width:auto;min-width:145px}
+.cards{display:grid;gap:11px}.account{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff}.account-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.account h3{margin:0;font-size:15px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.pill{font-size:11px;font-weight:750;border-radius:30px;padding:5px 9px;white-space:nowrap}.active{background:#e8f7ef;color:var(--green)}.review{background:#fff5df;color:var(--amber)}.locked{background:#fff0f1;color:var(--red)}.unknown{background:#eef1f6;color:#566176}.notes{font-size:13px;margin:10px 0;color:#45536a;white-space:pre-wrap;overflow-wrap:anywhere}.item-actions{display:flex;gap:7px;flex-wrap:wrap}.item-actions button{font-size:12px;padding:7px 10px}
+.empty{border:1px dashed #cbd5e3;border-radius:13px;text-align:center;padding:28px;color:var(--muted);font-size:13px}.small{font-size:12px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:420px){header{padding:22px 17px}main{padding:0 13px 35px}.panel{padding:16px}.stat{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><div class="logo">🛡️</div><div><h1>Account Safety Manager</h1><p>Dashboard pencatatan akun Facebook milik Anda</p></div></div><span style="font-size:12px;color:#d7e5ff">Versi Premium • Offline-first</span></div></header>
+<main>
+<div class="notice"><b>Catatan keamanan:</b> Aplikasi ini hanya untuk mencatat akun yang Anda miliki atau kelola dengan izin. Aplikasi tidak membuat akun Facebook, membuka kata sandi, mengambil sesi login, atau menjamin akun bebas penangguhan. Jangan masukkan kata sandi, kode OTP, atau kode pemulihan di sini.</div>
+<section class="stats">
+ <div class="stat"><span>Total akun tercatat</span><strong id="total">0</strong></div>
+ <div class="stat"><span>Aktif</span><strong id="activeCount">0</strong></div>
+ <div class="stat"><span>Perlu ditinjau</span><strong id="reviewCount">0</strong></div>
+ <div class="stat"><span>Terkunci</span><strong id="lockedCount">0</strong></div>
+</section>
+<div class="layout">
+<section class="panel">
+<h2 id="formTitle">Tambah catatan akun</h2><p class="sub">Catat informasi non-rahasia untuk membantu pemantauan.</p>
+<form id="accountForm">
+<input type="hidden" id="editId">
+<label for="name">Nama / label akun *</label><input id="name" maxlength="80" required placeholder="Contoh: Akun pribadi">
+<label for="url">Tautan profil (opsional)</label><input id="url" type="url" placeholder="https://www.facebook.com/...">
+<label for="status">Status saat ini</label><select id="status"><option value="unknown">Belum diperiksa</option><option value="active">Aktif</option><option value="review">Sedang ditinjau / banding</option><option value="locked">Terkunci</option></select>
+<label for="date">Tanggal terakhir diperiksa</label><input id="date" type="date">
+<label for="notes">Catatan (jangan masukkan password/OTP)</label><textarea id="notes" maxlength="1000" placeholder="Contoh: Facebook meminta konfirmasi identitas."></textarea>
+<button class="primary full" type="submit" id="saveBtn">Simpan catatan</button>
+<div class="actions"><button type="button" class="ghost" id="resetBtn">Kosongkan formulir</button></div>
+</form>
+</section>
+<section class="panel">
+<h2>Daftar akun</h2><p class="sub">Cari, filter, edit, dan ekspor catatan dari perangkat ini.</p>
+<div class="toolbar"><input id="search" placeholder="Cari nama atau catatan…"><select id="filter"><option value="all">Semua status</option><option value="active">Aktif</option><option value="review">Sedang ditinjau</option><option value="locked">Terkunci</option><option value="unknown">Belum diperiksa</option></select></div>
+<div id="list" class="cards"><div class="empty">Belum ada catatan. Tambahkan akun melalui formulir.</div></div>
+<div class="actions"><button class="secondary" id="exportBtn">Ekspor JSON</button><button class="secondary" id="importBtn">Impor JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden><button class="danger" id="clearBtn">Hapus semua data</button></div>
+<p class="small">Data disimpan di penyimpanan lokal browser pada perangkat ini. Ekspor cadangan secara berkala. Menghapus data browser dapat menghilangkan catatan.</p>
+</section>
+</div>
+<footer>Account Safety Manager • Bukan produk resmi atau afiliasi Meta/Facebook.</footer>
+</main>
+<script>
+const KEY='account-safety-manager-v1';
+let records=load();
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const labels={active:'Aktif',review:'Sedang ditinjau',locked:'Terkunci',unknown:'Belum diperiksa'};
+function render(){
+ $('total').textContent=records.length;
+ $('activeCount').textContent=records.filter(x=>x.status==='active').length;
+ $('reviewCount').textContent=records.filter(x=>x.status==='review').length;
+ $('lockedCount').textContent=records.filter(x=>x.status==='locked').length;
+ const q=$('search').value.toLowerCase(), f=$('filter').value;
+ const rows=records.filter(x=>(f==='all'||x.status===f)&&[x.name,x.url,x.notes].join(' ').toLowerCase().includes(q));
+ $('list').innerHTML=rows.length?rows.map(x=>`<article class="account">
+ <div class="account-head"><div><h3>${esc(x.name)}</h3><div class="meta">${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Buka tautan profil</a>`:'Tidak ada tautan profil'} · Diperiksa: ${esc(x.date||'Belum dicatat')}</div></div><span class="pill ${esc(x.status)}">${labels[x.status]}</span></div>
+ ${x.notes?`<div class="notes">${esc(x.notes)}</div>`:''}
+ <div class="item-actions"><button class="secondary" onclick="editRecord('${x.id}')">Edit</button><button class="ghost" onclick="cycleStatus('${x.id}')">Ubah status</button><button class="danger" onclick="deleteRecord('${x.id}')">Hapus</button></div>
+ </article>`).join(''):'<div class="empty">Tidak ada catatan yang cocok.</div>';
+}
+function resetForm(){$('accountForm').reset();$('editId').value='';$('formTitle').textContent='Tambah catatan akun';$('saveBtn').textContent='Simpan catatan'}
+$('accountForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const id=$('editId').value||crypto.randomUUID();
+ const url=$('url').value.trim();
+ if(url && !/^https:\/\/(www\.)?facebook\.com\//i.test(url)){alert('Gunakan tautan profil Facebook yang diawali https://www.facebook.com/');return}
+ const item={id,name:$('name').value.trim(),url,status:$('status').value,date:$('date').value,notes:$('notes').value.trim()};
+ const i=records.findIndex(x=>x.id===id);if(i>=0)records[i]=item;else records.unshift(item);
+ persist();resetForm();
+});
+function editRecord(id){const x=records.find(r=>r.id===id);if(!x)return;$('editId').value=x.id;$('name').value=x.name;$('url').value=x.url;$('status').value=x.status;$('date').value=x.date;$('notes').value=x.notes;$('formTitle').textContent='Edit catatan akun';$('saveBtn').textContent='Simpan perubahan';window.scrollTo({top:0,behavior:'smooth'})}
+function cycleStatus(id){const x=records.find(r=>r.id===id);if(!x)return;const order=['unknown','active','review','locked'];x.status=order[(order.indexOf(x.status)+1)%order.length];persist()}
+function deleteRecord(id){if(confirm('Hapus catatan ini?')){records=records.filter(x=>x.id!==id);persist()}}
+$('resetBtn').onclick=resetForm;$('search').oninput=render;$('filter').onchange=render;
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'Account Safety Manager',version:1,records},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='account-safety-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const incoming=Array.isArray(data)?data:data.records;if(!Array.isArray(incoming))throw Error();if(!confirm(`Impor ${incoming.length} catatan? Catatan dengan ID sama akan diganti.`))return;for(const x of incoming){if(!x.id||!x.name||!labels[x.status])continue;const i=records.findIndex(r=>r.id===x.id);if(i>=0)records[i]=x;else records.push(x)}persist();alert('Impor selesai.');}catch{alert('File JSON tidak valid.')}e.target.value=''};
+$('clearBtn').onclick=()=>{if(confirm('Yakin ingin menghapus SEMUA catatan dari browser ini?')){records=[];persist();resetForm()}};
+render();
+</script>
+</body></html>
